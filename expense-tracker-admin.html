@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker - Admin & User Panel</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background: #f0f7ff;
+        }
+        
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 13px;
+        }
+        
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .login-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        
+        .login-subtitle {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+        
+        .admin-badge {
+            display: inline-block;
+            background: #FFD700;
+            color: #333;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        
+        .divider {
+            text-align: center;
+            margin: 24px 0;
+            position: relative;
+        }
+        
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e0e0e0;
+        }
+        
+        .divider span {
+            background: white;
+            padding: 0 10px;
+            color: #999;
+            position: relative;
+            font-size: 13px;
+        }
+        
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .user-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .user-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        th {
+            background: #f9f9f9;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            height: fit-content;
+        }
+        
+        .sidebar-item {
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+        
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function ExpenseTrackerApp() {
+            const [currentUser, setCurrentUser] = useState(() => {
+                const saved = localStorage.getItem('currentUser');
+                return saved ? JSON.parse(saved) : null;
+            });
+
+            const handleLogin = (user) => {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                setCurrentUser(user);
+            };
+
+            const handleLogout = () => {
+                localStorage.setItem('currentUser', JSON.stringify(null));
+                setCurrentUser(null);
+            };
+
+            if (!currentUser) {
+                return <LoginPage onLogin={handleLogin} />;
+            }
+
+            if (currentUser.isAdmin) {
+                return <AdminPanel user={currentUser} onLogout={handleLogout} />;
+            }
+
+            return <UserExpenseTracker user={currentUser} onLogout={handleLogout} />;
+        }
+
+        function LoginPage({ onLogin }) {
+            const [loginMode, setLoginMode] = useState('user');
+            const [authMode, setAuthMode] = useState('login');
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [confirmPassword, setConfirmPassword] = useState('');
+            const [adminKey, setAdminKey] = useState('');
+            const [adminPassword, setAdminPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const simpleHash = (str) => {
+                let hash = 0;
+                for (let i = 0; i < str.length; i++) {
+                    const char = str.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash;
+                }
+                return hash.toString();
+            };
+
+            const handleLogin = (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                setTimeout(() => {
+                    if (loginMode === 'admin') {
+                        // Admin login - only needs admin key and password
+                        if (!adminKey || !adminPassword) {
+                            setError('Please fill in all fields');
+                            setLoading(false);
+                            return;
+                        }
+                        if (adminKey !== 'Krishnajith') {
+                            setError('Invalid admin key');
+                            setLoading(false);
+                            return;
+                        }
+                        if (adminPassword !== 'userkrishnajith') {
+                            setError('Invalid password');
+                            setLoading(false);
+                            return;
+                        }
+                        onLogin({
+                            email: 'Admin',
+                            isAdmin: true,
+                            loginTime: new Date().toISOString()
+                        });
+                    } else {
+                        // User login
+                        if (!email || !password) {
+                            setError('Please fill in all fields');
+                            setLoading(false);
+                            return;
+                        }
+
+                        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                            setError('Please enter a valid email');
+                            setLoading(false);
+                            return;
+                        }
+
+                        const users = JSON.parse(localStorage.getItem('appUsers') || '{}');
+                        const hashedPassword = simpleHash(password);
+
+                        if (users[email] && users[email].passwordHash === hashedPassword) {
+                            onLogin({
+                                email,
+                                isAdmin: false,
+                                loginTime: new Date().toISOString()
+                            });
+                        } else {
+                            setError('Invalid email or password');
+                        }
+                    }
+                    setLoading(false);
+                }, 500);
+            };
+
+            const handleSignup = (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                setTimeout(() => {
+                    if (!email || !password || !confirmPassword) {
+                        setError('Please fill in all fields');
+                        setLoading(false);
+                        return;
+                    }
+
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                        setError('Please enter a valid email');
+                        setLoading(false);
+                        return;
+                    }
+
+                    if (password.length < 6) {
+                        setError('Password must be at least 6 characters');
+                        setLoading(false);
+                        return;
+                    }
+
+                    if (password !== confirmPassword) {
+                        setError('Passwords do not match');
+                        setLoading(false);
+                        return;
+                    }
+
+                    const users = JSON.parse(localStorage.getItem('appUsers') || '{}');
+                    if (users[email]) {
+                        setError('Email already registered');
+                        setLoading(false);
+                        return;
+                    }
+
+                    const hashedPassword = simpleHash(password);
+                    users[email] = { passwordHash: hashedPassword };
+                    localStorage.setItem('appUsers', JSON.stringify(users));
+
+                    onLogin({
+                        email,
+                        isAdmin: false,
+                        loginTime: new Date().toISOString()
+                    });
+                }, 500);
+            };
+
+            return (
+                <div className="login-container">
+                    <div className="login-card">
+                        <div className="login-title">💰 Expense Tracker</div>
+                        <div className="login-subtitle">Manage your finances smartly</div>
+
+                        {/* Mode Selector */}
+                        <div style={{ display: 'flex', gap: '8px', marginBottom: '24px' }}>
+                            <button
+                                onClick={() => {
+                                    setLoginMode('user');
+                                    setAuthMode('login');
+                                    setError('');
+                                }}
+                                style={{
+                                    flex: 1,
+                                    padding: '10px',
+                                    border: 'none',
+                                    background: loginMode === 'user' ? '#667eea' : '#f0f0f0',
+                                    color: loginMode === 'user' ? 'white' : '#333',
+                                    borderRadius: '6px',
+                                    cursor: 'pointer',
+                                    fontWeight: '600'
+                                }}
+                            >
+                                👤 User
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setLoginMode('admin');
+                                    setAuthMode('login');
+                                    setError('');
+                                }}
+                                style={{
+                                    flex: 1,
+                                    padding: '10px',
+                                    border: 'none',
+                                    background: loginMode === 'admin' ? '#FFD700' : '#f0f0f0',
+                                    color: loginMode === 'admin' ? '#333' : '#999',
+                                    borderRadius: '6px',
+                                    cursor: 'pointer',
+                                    fontWeight: '600'
+                                }}
+                            >
+                                ⚙️ Admin
+                            </button>
+                        </div>
+
+                        <form onSubmit={authMode === 'login' ? handleLogin : handleSignup} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            {loginMode === 'user' ? (
+                                <>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Email Address</label>
+                                        <input
+                                            type="email"
+                                            placeholder="your@email.com"
+                                            value={email}
+                                            onChange={(e) => setEmail(e.target.value)}
+                                            className="input-field"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Password</label>
+                                        <input
+                                            type="password"
+                                            placeholder="••••••••"
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
+                                            className="input-field"
+                                        />
+                                    </div>
+
+                                    {authMode === 'signup' && (
+                                        <div>
+                                            <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Confirm Password</label>
+                                            <input
+                                                type="password"
+                                                placeholder="••••••••"
+                                                value={confirmPassword}
+                                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                                className="input-field"
+                                            />
+                                        </div>
+                                    )}
+                                </>
+                            ) : (
+                                <>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Admin Key</label>
+                                        <input
+                                            type="password"
+                                            placeholder="Enter admin key"
+                                            value={adminKey}
+                                            onChange={(e) => setAdminKey(e.target.value)}
+                                            className="input-field"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Admin Password</label>
+                                        <input
+                                            type="password"
+                                            placeholder="••••••••"
+                                            value={adminPassword}
+                                            onChange={(e) => setAdminPassword(e.target.value)}
+                                            className="input-field"
+                                        />
+                                    </div>
+                                </>
+                            )}
+
+                            {error && (
+                                <div style={{ background: '#ffe0e0', color: '#d32f2f', padding: '12px', borderRadius: '8px', fontSize: '13px', fontWeight: '500' }}>
+                                    ❌ {error}
+                                </div>
+                            )}
+
+                            <button type="submit" className="btn-primary" style={{ width: '100%', padding: '12px' }}>
+                                {loading ? 'Processing...' : (loginMode === 'admin' ? 'Admin Login' : (authMode === 'login' ? 'Login' : 'Create Account'))}
+                            </button>
+                        </form>
+
+                        {loginMode === 'user' && (
+                            <div style={{ textAlign: 'center', marginTop: '24px', fontSize: '14px', color: '#666' }}>
+                                {authMode === 'login' ? (
+                                    <>
+                                        Don't have an account? <br />
+                                        <button
+                                            onClick={() => setAuthMode('signup')}
+                                            style={{ background: 'none', border: 'none', color: '#667eea', cursor: 'pointer', fontWeight: '600' }}
+                                        >
+                                            Sign up here
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        Already have an account? <br />
+                                        <button
+                                            onClick={() => setAuthMode('login')}
+                                            style={{ background: 'none', border: 'none', color: '#667eea', cursor: 'pointer', fontWeight: '600' }}
+                                        >
+                                            Login here
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                        )}
+
+                        {loginMode === 'admin' && (
+                            <div style={{ textAlign: 'center', marginTop: '24px', fontSize: '13px', color: '#999' }}>
+                                🔐 Admin Access Only
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function AdminPanel({ user, onLogout }) {
+            const [adminTab, setAdminTab] = useState('users');
+            const [selectedUser, setSelectedUser] = useState(null);
+
+            const allUserData = JSON.parse(localStorage.getItem('userExpenses') || '{}');
+            const allUsers = Object.keys(allUserData);
+
+            const getTotalStats = () => {
+                let totalExpenses = 0;
+                let totalTransactions = 0;
+                let userCount = allUsers.length;
+
+                allUsers.forEach(userEmail => {
+                    const expenses = allUserData[userEmail].expenses || [];
+                    totalExpenses += expenses.reduce((sum, e) => sum + e.amount, 0);
+                    totalTransactions += expenses.length;
+                });
+
+                return { totalExpenses, totalTransactions, userCount };
+            };
+
+            const getUserStats = (userEmail) => {
+                const userData = allUserData[userEmail];
+                if (!userData) return null;
+
+                const expenses = userData.expenses || [];
+                const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+
+                const categoryCounts = {};
+                expenses.forEach(expense => {
+                    categoryCounts[expense.category] = (categoryCounts[expense.category] || 0) + 1;
+                });
+
+                return {
+                    totalExpenses,
+                    transactionCount: expenses.length,
+                    monthlyLimit: userData.monthlyLimit || 0,
+                    categoryCounts,
+                    expenses
+                };
+            };
+
+            const handleDeleteUser = (userEmail) => {
+                if (confirm(`Are you sure you want to delete all data for ${userEmail}?`)) {
+                    const updatedData = { ...allUserData };
+                    delete updatedData[userEmail];
+                    localStorage.setItem('userExpenses', JSON.stringify(updatedData));
+                    setSelectedUser(null);
+                    window.location.reload();
+                }
+            };
+
+            const stats = getTotalStats();
+
+            return (
+                <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)', padding: '24px' }}>
+                    <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+                        {/* Admin Header */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px', flexWrap: 'wrap', gap: '20px' }}>
+                            <div>
+                                <h1 style={{ fontSize: '40px', fontWeight: 'bold', color: '#333', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                    <span>⚙️</span> Admin Dashboard
+                                    <span className="admin-badge">ADMIN</span>
+                                </h1>
+                                <p style={{ color: '#666', fontSize: '14px' }}>Manage all users and their expenses</p>
+                            </div>
+                            <button onClick={onLogout} className="btn-secondary">
+                                Logout
+                            </button>
+                        </div>
+
+                        {/* Overall Statistics */}
+                        <div className="stat-grid">
+                            <div className="stat-box">
+                                <div className="stat-label">Total Users</div>
+                                <div className="stat-value">{stats.userCount}</div>
+                            </div>
+                            <div className="stat-box">
+                                <div className="stat-label">Total Expenses</div>
+                                <div className="stat-value">₹{stats.totalExpenses.toFixed(0)}</div>
+                            </div>
+                            <div className="stat-box">
+                                <div className="stat-label">Total Transactions</div>
+                                <div className="stat-value">{stats.totalTransactions}</div>
+                            </div>
+                            <div className="stat-box">
+                                <div className="stat-label">Avg per User</div>
+                                <div className="stat-value">₹{stats.userCount > 0 ? (stats.totalExpenses / stats.userCount).toFixed(0) : '0'}</div>
+                            </div>
+                        </div>
+
+                        {!selectedUser ? (
+                            <>
+                                {/* Users List */}
+                                <div className="card">
+                                    <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '20px', color: '#333' }}>👥 All Users</h2>
+                                    
+                                    {allUsers.length === 0 ? (
+                                        <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+                                            <p>No users yet</p>
+                                        </div>
+                                    ) : (
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+                                            {allUsers.map(userEmail => {
+                                                const userStats = getUserStats(userEmail);
+                                                return (
+                                                    <div
+                                                        key={userEmail}
+                                                        className="user-card"
+                                                        onClick={() => setSelectedUser(userEmail)}
+                                                    >
+                                                        <div style={{ marginBottom: '12px' }}>
+                                                            <h3 style={{ fontSize: '16px', fontWeight: 'bold', color: '#333', wordBreak: 'break-all' }}>
+                                                                {userEmail}
+                                                            </h3>
+                                                        </div>
+                                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                                                            <div>
+                                                                <div style={{ fontSize: '11px', color: '#999', marginBottom: '4px' }}>Total Spent</div>
+                                                                <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#667eea' }}>
+                                                                    ₹{userStats.totalExpenses.toFixed(2)}
+                                                                </div>
+                                                            </div>
+                                                            <div>
+                                                                <div style={{ fontSize: '11px', color: '#999', marginBottom: '4px' }}>Transactions</div>
+                                                                <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#764ba2' }}>
+                                                                    {userStats.transactionCount}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        {userStats.monthlyLimit > 0 && (
+                                                            <div style={{ padding: '8px', background: '#f0f7ff', borderRadius: '6px', fontSize: '12px', marginBottom: '12px' }}>
+                                                                Budget: ₹{userStats.monthlyLimit.toFixed(2)}
+                                                            </div>
+                                                        )}
+                                                        <button
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setSelectedUser(userEmail);
+                                                            }}
+                                                            style={{
+                                                                width: '100%',
+                                                                padding: '8px',
+                                                                background: '#667eea',
+                                                                color: 'white',
+                                                                border: 'none',
+                                                                borderRadius: '6px',
+                                                                cursor: 'pointer',
+                                                                fontWeight: '600',
+                                                                fontSize: '13px'
+                                                            }}
+                                                        >
+                                                            View Details
+                                                        </button>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                {/* Selected User Details */}
+                                <button
+                                    onClick={() => setSelectedUser(null)}
+                                    className="btn-secondary"
+                                    style={{ marginBottom: '20px' }}
+                                >
+                                    ← Back to Users
+                                </button>
+
+                                <div className="card">
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '24px' }}>
+                                        <div>
+                                            <h2 style={{ fontSize: '28px', fontWeight: 'bold', color: '#333', marginBottom: '8px', wordBreak: 'break-all' }}>
+                                                {selectedUser}
+                                            </h2>
+                                            <p style={{ color: '#666', fontSize: '14px' }}>User account details and expense history</p>
+                                        </div>
+                                        <button
+                                            onClick={() => handleDeleteUser(selectedUser)}
+                                            className="btn-danger"
+                                        >
+                                            Delete User
+                                        </button>
+                                    </div>
+
+                                    {(() => {
+                                        const userStats = getUserStats(selectedUser);
+                                        return (
+                                            <>
+                                                {/* User Stats */}
+                                                <div className="stat-grid" style={{ marginBottom: '24px' }}>
+                                                    <div className="stat-box">
+                                                        <div className="stat-label">Total Expenses</div>
+                                                        <div className="stat-value">₹{userStats.totalExpenses.toFixed(2)}</div>
+                                                    </div>
+                                                    <div className="stat-box">
+                                                        <div className="stat-label">Transactions</div>
+                                                        <div className="stat-value">{userStats.transactionCount}</div>
+                                                    </div>
+                                                    <div className="stat-box">
+                                                        <div className="stat-label">Monthly Limit</div>
+                                                        <div className="stat-value">₹{userStats.monthlyLimit.toFixed(2)}</div>
+                                                    </div>
+                                                    <div className="stat-box">
+                                                        <div className="stat-label">Avg per Transaction</div>
+                                                        <div className="stat-value">₹{userStats.transactionCount > 0 ? (userStats.totalExpenses / userStats.transactionCount).toFixed(2) : '0'}</div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Categories */}
+                                                {Object.keys(userStats.categoryCounts).length > 0 && (
+                                                    <div style={{ marginBottom: '24px' }}>
+                                                        <h3 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '12px', color: '#333' }}>Spending by Category</h3>
+                                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' }}>
+                                                            {Object.entries(userStats.categoryCounts).map(([category, count]) => (
+                                                                <div key={category} style={{ background: '#f9f9f9', padding: '12px', borderRadius: '8px' }}>
+                                                                    <div style={{ fontSize: '13px', color: '#666', marginBottom: '4px' }}>{category}</div>
+                                                                    <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#667eea' }}>{count}</div>
+                                                                    <div style={{ fontSize: '11px', color: '#999' }}>transactions</div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {/* Expenses Table */}
+                                                <div>
+                                                    <h3 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '12px', color: '#333' }}>Expense History</h3>
+                                                    {userStats.expenses.length === 0 ? (
+                                                        <p style={{ color: '#999', textAlign: 'center', padding: '40px' }}>No expenses recorded</p>
+                                                    ) : (
+                                                        <div style={{ overflowX: 'auto' }}>
+                                                            <table>
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>Date</th>
+                                                                        <th>Category</th>
+                                                                        <th>Items</th>
+                                                                        <th>Amount</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    {[...userStats.expenses].sort((a, b) => new Date(b.date) - new Date(a.date)).map(expense => {
+                                                                        const [year, month, day] = expense.date.split('-');
+                                                                        const formattedDate = `${day}/${month}/${year}`;
+                                                                        return (
+                                                                            <tr key={expense.id}>
+                                                                                <td>{formattedDate}</td>
+                                                                                <td>
+                                                                                    <span style={{ background: '#f0f0ff', color: '#667eea', padding: '4px 8px', borderRadius: '12px', fontSize: '12px', fontWeight: '600' }}>
+                                                                                        {expense.category}
+                                                                                    </span>
+                                                                                </td>
+                                                                                <td style={{ color: '#666' }}>{expense.items || '-'}</td>
+                                                                                <td style={{ fontWeight: 'bold', color: '#333' }}>₹{expense.amount.toFixed(2)}</td>
+                                                                            </tr>
+                                                                        );
+                                                                    })}
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </>
+                                        );
+                                    })()}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function UserExpenseTracker({ user, onLogout }) {
+            const [expenses, setExpenses] = useState([]);
+            const [savedStatus, setSavedStatus] = useState('Saved');
+            const [monthlyLimit, setMonthlyLimit] = useState(0);
+            const [formData, setFormData] = useState({
+                date: new Date().toISOString().split('T')[0],
+                category: 'Food',
+                amount: '',
+                items: ''
+            });
+            const [filter, setFilter] = useState({
+                category: 'All',
+                month: new Date().toISOString().slice(0, 7)
+            });
+
+            // Load user-specific data
+            useEffect(() => {
+                const allUserData = JSON.parse(localStorage.getItem('userExpenses') || '{}');
+                if (allUserData[user.email]) {
+                    const userData = allUserData[user.email];
+                    setExpenses(userData.expenses || []);
+                    setMonthlyLimit(userData.monthlyLimit || 0);
+                }
+            }, []);
+
+            // Save monthly limit
+            useEffect(() => {
+                const allUserData = JSON.parse(localStorage.getItem('userExpenses') || '{}');
+                if (!allUserData[user.email]) {
+                    allUserData[user.email] = { expenses: expenses, monthlyLimit: monthlyLimit };
+                } else {
+                    allUserData[user.email].monthlyLimit = monthlyLimit;
+                }
+                localStorage.setItem('userExpenses', JSON.stringify(allUserData));
+            }, [monthlyLimit]);
+
+            // Save expenses
+            useEffect(() => {
+                if (expenses.length >= 0) {
+                    const allUserData = JSON.parse(localStorage.getItem('userExpenses') || '{}');
+                    if (!allUserData[user.email]) {
+                        allUserData[user.email] = { expenses: expenses, monthlyLimit: monthlyLimit };
+                    } else {
+                        allUserData[user.email].expenses = expenses;
+                    }
+                    localStorage.setItem('userExpenses', JSON.stringify(allUserData));
+                    setSavedStatus('✓ Saved');
+                    const timer = setTimeout(() => {
+                        setSavedStatus('Saved');
+                    }, 2000);
+                    return () => clearTimeout(timer);
+                }
+            }, [expenses]);
+
+            const categories = ['Food', 'Transport', 'Shopping', 'Entertainment', 'Health', 'Utilities', 'Other'];
+
+            const handleAddExpense = (e) => {
+                e.preventDefault();
+                if (!formData.amount) {
+                    alert('Please enter an amount');
+                    return;
+                }
+
+                setExpenses([...expenses, {
+                    id: Date.now(),
+                    ...formData,
+                    amount: parseFloat(formData.amount)
+                }]);
+
+                setFormData({
+                    date: new Date().toISOString().split('T')[0],
+                    category: 'Food',
+                    amount: '0',
+                    items: ''
+                });
+            };
+
+            const handleDeleteExpense = (id) => {
+                if (confirm('Delete this expense?')) {
+                    setExpenses(expenses.filter(e => e.id !== id));
+                }
+            };
+
+            // Filter expenses
+            const filteredExpenses = expenses.filter(e => {
+                const matchCategory = filter.category === 'All' || e.category === filter.category;
+                const matchMonth = e.date.slice(0, 7) === filter.month;
+                return matchCategory && matchMonth;
+            });
+
+            // Calculate statistics
+            const totalExpenses = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
+            const categoryStats = categories
+                .map(cat => ({
+                    name: cat,
+                    value: filteredExpenses
+                        .filter(e => e.category === cat)
+                        .reduce((sum, e) => sum + e.amount, 0)
+                }))
+                .filter(c => c.value > 0)
+                .sort((a, b) => b.value - a.value);
+
+            const dailyData = {};
+            filteredExpenses.forEach(e => {
+                dailyData[e.date] = (dailyData[e.date] || 0) + e.amount;
+            });
+            const dailyStats = Object.entries(dailyData).sort(([a], [b]) => a.localeCompare(b));
+
+            const avgDaily = dailyStats.length > 0 ? (totalExpenses / dailyStats.length).toFixed(2) : 0;
+
+            const generateEmailReport = () => {
+                const currentMonth = filter.month;
+                const monthName = new Date(currentMonth + '-01').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+                
+                let report = `Monthly Expense Report - ${monthName}\n\n`;
+                report += `User: ${user.email}\n`;
+                report += `Total Expenses: ₹${totalExpenses.toFixed(2)}\n`;
+                report += `Monthly Limit: ₹${monthlyLimit.toFixed(2)}\n`;
+                report += `Remaining: ₹${Math.max(0, monthlyLimit - totalExpenses).toFixed(2)}\n`;
+                report += `Transactions: ${filteredExpenses.length}\n\n`;
+                
+                report += `Category Breakdown:\n`;
+                categoryStats.forEach(cat => {
+                    report += `- ${cat.name}: ₹${cat.value.toFixed(2)}\n`;
+                });
+                
+                report += `\nExpense Details:\n`;
+                [...filteredExpenses].sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(expense => {
+                    const [year, month, day] = expense.date.split('-');
+                    const formattedDate = `${day}/${month}/${year}`;
+                    report += `${formattedDate} | ${expense.category} | ${expense.items} | ₹${expense.amount.toFixed(2)}\n`;
+                });
+
+                return report;
+            };
+
+            const handleSendEmail = () => {
+                const report = generateEmailReport();
+                const currentMonth = filter.month;
+                const monthName = new Date(currentMonth + '-01').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+                
+                const mailtoLink = `mailto:${user.email}?subject=Monthly Expense Report - ${monthName}&body=${encodeURIComponent(report)}`;
+                window.location.href = mailtoLink;
+            };
+
+            const handleDownloadReport = () => {
+                const report = generateEmailReport();
+                const currentMonth = filter.month;
+                
+                const element = document.createElement('a');
+                element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(report));
+                element.setAttribute('download', `Expense_Report_${currentMonth}.txt`);
+                element.style.display = 'none';
+                document.body.appendChild(element);
+                element.click();
+                document.body.removeChild(element);
+            };
+
+            return (
+                <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)', padding: '24px' }}>
+                    <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+                        {/* Header */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px', flexWrap: 'wrap', gap: '20px' }}>
+                            <div>
+                                <h1 style={{ fontSize: '40px', fontWeight: 'bold', color: '#333', display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                                    <span>💰</span> Expense Tracker
+                                </h1>
+                                <p style={{ color: '#666', fontSize: '14px' }}>Welcome, <strong>{user.email}</strong></p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '12px' }}>
+                                <span style={{ fontSize: '13px', color: '#667eea', fontWeight: '600', padding: '8px 12px', background: '#f0f7ff', borderRadius: '6px' }}>
+                                    {savedStatus}
+                                </span>
+                                <button onClick={onLogout} className="btn-secondary">
+                                    Logout
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '24px' }}>
+                            {/* Form Section */}
+                            <div className="card">
+                                <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <span>➕</span> Add Expense
+                                </h2>
+
+                                <form onSubmit={handleAddExpense} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Date</label>
+                                        <input
+                                            type="date"
+                                            value={formData.date}
+                                            onChange={(e) => setFormData({...formData, date: e.target.value})}
+                                            className="input-field"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Category</label>
+                                        <select
+                                            value={formData.category}
+                                            onChange={(e) => setFormData({...formData, category: e.target.value})}
+                                            className="input-field"
+                                        >
+                                            {categories.map(cat => (
+                                                <option key={cat} value={cat}>{cat}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Amount (₹)</label>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            placeholder="0.00"
+                                            value={formData.amount === '0' ? '' : formData.amount}
+                                            onChange={(e) => setFormData({...formData, amount: e.target.value || '0'})}
+                                            className="input-field"
+                                        />
+                                        {formData.amount && formData.amount !== '0' && parseFloat(formData.amount) > 0 && (
+                                            <div style={{ marginTop: '8px', padding: '8px', background: '#f0f7ff', borderRadius: '6px', fontSize: '13px', color: '#667eea', fontWeight: '600' }}>
+                                                New Total: ₹{(totalExpenses + parseFloat(formData.amount)).toFixed(2)}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Items</label>
+                                        <input
+                                            type="text"
+                                            placeholder="What did you buy?"
+                                            value={formData.items}
+                                            onChange={(e) => setFormData({...formData, items: e.target.value})}
+                                            className="input-field"
+                                        />
+                                    </div>
+
+                                    <button type="submit" className="btn-primary" style={{ width: '100%', padding: '12px' }}>
+                                        Add Expense
+                                    </button>
+                                </form>
+
+                                {/* Filters */}
+                                <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: '1px solid #e0e0e0' }}>
+                                    <h3 style={{ fontWeight: 'bold', marginBottom: '16px', color: '#333' }}>Filters & Budget</h3>
+                                    
+                                    <div style={{ marginBottom: '16px' }}>
+                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Category</label>
+                                        <select
+                                            value={filter.category}
+                                            onChange={(e) => setFilter({...filter, category: e.target.value})}
+                                            className="input-field"
+                                        >
+                                            <option>All</option>
+                                            {categories.map(cat => (
+                                                <option key={cat} value={cat}>{cat}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div style={{ marginBottom: '16px' }}>
+                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Month</label>
+                                        <input
+                                            type="month"
+                                            value={filter.month}
+                                            onChange={(e) => setFilter({...filter, month: e.target.value})}
+                                            className="input-field"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>Monthly Limit (₹)</label>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            placeholder="Set your limit"
+                                            value={monthlyLimit || ''}
+                                            onChange={(e) => setMonthlyLimit(e.target.value ? parseFloat(e.target.value) : 0)}
+                                            className="input-field"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Email Reports */}
+                                <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: '1px solid #e0e0e0' }}>
+                                    <h3 style={{ fontWeight: 'bold', marginBottom: '16px', color: '#333' }}>📧 Monthly Reports</h3>
+                                    <button onClick={handleSendEmail} className="btn-primary" style={{ width: '100%', padding: '10px', marginBottom: '8px', fontSize: '13px' }}>
+                                        📨 Email Report
+                                    </button>
+                                    <button onClick={handleDownloadReport} className="btn-secondary" style={{ width: '100%', padding: '10px', fontSize: '13px' }}>
+                                        ⬇️ Download Report
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Analytics Section */}
+                            <div style={{ gridColumn: 'span 1' }}>
+                                <div style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', color: 'white', padding: '24px', borderRadius: '12px', marginBottom: '24px' }}>
+                                    <div style={{ fontSize: '12px', opacity: 0.8, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '10px' }}>Total Expenses</div>
+                                    <div style={{ fontSize: '36px', fontWeight: 'bold', marginBottom: '10px' }}>₹{totalExpenses.toFixed(2)}</div>
+                                    <div style={{ fontSize: '14px', opacity: 0.9 }}>{filteredExpenses.length} transactions</div>
+                                </div>
+
+                                <div className="card">
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                                        <div>
+                                            <div style={{ fontSize: '12px', color: '#999', marginBottom: '8px' }}>Daily Avg</div>
+                                            <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#667eea' }}>₹{avgDaily}</div>
+                                        </div>
+                                        <div>
+                                            <div style={{ fontSize: '12px', color: '#999', marginBottom: '8px' }}>Days Tracked</div>
+                                            <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#764ba2' }}>{dailyStats.length}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {monthlyLimit > 0 && (
+                                    <div className="card" style={{ marginTop: '20px', borderLeft: totalExpenses > monthlyLimit ? '4px solid #ff6b6b' : '4px solid #4ecdc4' }}>
+                                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#999', marginBottom: '8px', textTransform: 'uppercase' }}>Monthly Budget</div>
+                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '12px' }}>
+                                            <div>
+                                                <div style={{ fontSize: '12px', color: '#666', marginBottom: '4px' }}>Limit</div>
+                                                <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#333' }}>₹{monthlyLimit.toFixed(2)}</div>
+                                            </div>
+                                            <div>
+                                                <div style={{ fontSize: '12px', color: '#666', marginBottom: '4px' }}>Remaining</div>
+                                                <div style={{ fontSize: '18px', fontWeight: 'bold', color: totalExpenses > monthlyLimit ? '#ff6b6b' : '#4ecdc4' }}>
+                                                    ₹{Math.max(0, monthlyLimit - totalExpenses).toFixed(2)}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style={{ background: '#f0f0f0', height: '8px', borderRadius: '4px', overflow: 'hidden', marginBottom: '8px' }}>
+                                            <div style={{
+                                                background: totalExpenses > monthlyLimit ? '#ff6b6b' : '#667eea',
+                                                height: '100%',
+                                                width: `${Math.min(100, (totalExpenses / monthlyLimit) * 100)}%`,
+                                                transition: 'width 0.3s'
+                                            }} />
+                                        </div>
+                                        <div style={{ fontSize: '12px', color: totalExpenses > monthlyLimit ? '#ff6b6b' : '#666', fontWeight: '600' }}>
+                                            {totalExpenses > monthlyLimit 
+                                                ? `⚠️ Over budget by ₹${(totalExpenses - monthlyLimit).toFixed(2)}` 
+                                                : `${Math.round((totalExpenses / monthlyLimit) * 100)}% of budget used`
+                                            }
+                                        </div>
+                                    </div>
+                                )}
+
+                                {categoryStats.length > 0 && (
+                                    <div className="card" style={{ marginTop: '20px' }}>
+                                        <h3 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '16px', color: '#333' }}>Top Categories</h3>
+                                        {categoryStats.slice(0, 5).map(stat => (
+                                            <div key={stat.name} style={{ marginBottom: '12px' }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                                                    <span style={{ fontSize: '14px', color: '#333' }}>{stat.name}</span>
+                                                    <span style={{ fontWeight: 'bold', color: '#667eea' }}>₹{stat.value.toFixed(2)}</span>
+                                                </div>
+                                                <div style={{ background: '#f0f0f0', height: '8px', borderRadius: '4px', overflow: 'hidden' }}>
+                                                    <div style={{
+                                                        background: '#667eea',
+                                                        height: '100%',
+                                                        width: `${(stat.value / totalExpenses) * 100}%`,
+                                                        transition: 'width 0.3s'
+                                                    }} />
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Expenses Table */}
+                        {filteredExpenses.length > 0 && (
+                            <div className="card" style={{ marginTop: '24px' }}>
+                                <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '20px', color: '#333' }}>📋 Recent Expenses</h2>
+                                <div style={{ overflowX: 'auto' }}>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Category</th>
+                                                <th>Items & Amount</th>
+                                                <th style={{ textAlign: 'center' }}>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {[...filteredExpenses].sort((a, b) => new Date(b.date) - new Date(a.date)).map(expense => {
+                                                const [year, month, day] = expense.date.split('-');
+                                                const formattedDate = `${day}/${month}/${year}`;
+                                                return (
+                                                    <tr key={expense.id}>
+                                                        <td>{formattedDate}</td>
+                                                        <td><span style={{ background: '#f0f0ff', color: '#667eea', padding: '4px 8px', borderRadius: '12px', fontSize: '12px', fontWeight: '600' }}>{expense.category}</span></td>
+                                                        <td>
+                                                            <div style={{ color: '#333', fontWeight: '500' }}>
+                                                                {expense.items || 'No items'}
+                                                            </div>
+                                                            <div style={{ color: '#667eea', fontWeight: 'bold', fontSize: '16px', marginTop: '4px' }}>
+                                                                ₹{expense.amount.toFixed(2)}
+                                                            </div>
+                                                        </td>
+                                                        <td style={{ textAlign: 'center' }}>
+                                                            <button
+                                                                onClick={() => handleDeleteExpense(expense.id)}
+                                                                style={{
+                                                                    background: '#ff6b6b',
+                                                                    color: 'white',
+                                                                    border: 'none',
+                                                                    width: '32px',
+                                                                    height: '32px',
+                                                                    borderRadius: '6px',
+                                                                    cursor: 'pointer',
+                                                                    display: 'flex',
+                                                                    alignItems: 'center',
+                                                                    justifyContent: 'center'
+                                                                }}
+                                                                title="Delete expense"
+                                                            >
+                                                                🗑️
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+
+                        {filteredExpenses.length === 0 && (
+                            <div className="card" style={{ marginTop: '24px', textAlign: 'center', padding: '60px 20px' }}>
+                                <div style={{ fontSize: '48px', marginBottom: '20px' }}>📭</div>
+                                <h3 style={{ fontSize: '18px', fontWeight: '600', color: '#333', marginBottom: '8px' }}>No expenses found</h3>
+                                <p style={{ color: '#999' }}>Add your first expense to get started! 💸</p>
+                            </div>
+                        )}
+
+                        <div style={{ textAlign: 'center', marginTop: '40px', color: '#999', fontSize: '13px' }}>
+                            <p>💾 Your data is saved automatically and securely</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<ExpenseTrackerApp />);
+    </script>
+</body>
+</html>
